@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music Playlist Manager</title>
+
+<style>
+
+    
+    
+.shooting-star{
+position:absolute;
+width:120px;
+height:2px;
+background:linear-gradient(
+90deg,
+white,
+transparent
+);
+transform:rotate(-45deg);
+animation:shoot 5s linear infinite;
+}
+
+@keyframes shoot{
+
+0%{
+top:-10%;
+left:-10%;
+opacity:0;
+}
+
+10%{
+opacity:1;
+}
+
+100%{
+top:120%;
+left:120%;
+opacity:0;
+}
+
+}
+
+/* Twinkling Stars Background */
+
+.stars{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+overflow:hidden;
+z-index:-1;
+}
+
+.star{
+position:absolute;
+width:3px;
+height:3px;
+background:white;
+border-radius:50%;
+animation:twinkle 3s infinite ease-in-out;
+}
+
+@keyframes twinkle{
+
+0%,100%{
+opacity:0.2;
+transform:scale(1);
+}
+
+50%{
+opacity:1;
+transform:scale(2);
+}
+
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+height:100vh;
+background:linear-gradient(135deg,#0f172a,#1e293b,#312e81);
+display:flex;
+justify-content:center;
+align-items:center;
+overflow:hidden;
+color:white;
+}
+
+.player{
+width:900px;
+height:550px;
+display:flex;
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(15px);
+border-radius:20px;
+overflow:hidden;
+box-shadow:0 0 25px rgba(255,255,255,.2);
+}
+
+.sidebar{
+width:300px;
+padding:20px;
+overflow-y:auto;
+background:rgba(255,255,255,.05);
+}
+
+.sidebar h2{
+margin-bottom:15px;
+}
+
+.sidebar input{
+width:100%;
+padding:10px;
+border:none;
+border-radius:10px;
+margin-bottom:15px;
+}
+
+.song-item{
+padding:10px;
+margin-bottom:8px;
+cursor:pointer;
+border-radius:10px;
+background:rgba(255,255,255,.08);
+}
+
+.song-item:hover{
+background:rgba(255,255,255,.2);
+}
+
+.main{
+flex:1;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+.album{
+width:220px;
+height:220px;
+border-radius:20px;
+margin-bottom:20px;
+object-fit:cover;
+}
+
+#songTitle{
+font-size:26px;
+margin-bottom:5px;
+}
+
+#artist{
+opacity:.8;
+margin-bottom:20px;
+}
+
+.controls button{
+padding:12px 18px;
+margin:0 5px;
+border:none;
+cursor:pointer;
+border-radius:50px;
+font-size:18px;
+}
+
+input[type=range]{
+width:90%;
+margin-top:15px;
+}
+
+.time{
+width:90%;
+display:flex;
+justify-content:space-between;
+margin-top:5px;
+}
+
+</style>
+</head>
+<body>
+
+    <div class="stars" id="stars"></div>
+<div class="player">
+
+<div class="sidebar">
+
+<h2>🎵 Playlist</h2>
+
+<input type="text" id="search" placeholder="Search song">
+
+<div id="playlist"></div>
+
+</div>
+
+<div class="main">
+
+<img
+id="album"
+class="album"
+src="https://picsum.photos/300"
+>
+
+<h2 id="songTitle">Loading...</h2>
+
+<p id="artist">Artist</p>
+
+<audio id="audio"></audio>
+
+<input type="range" id="seek" value="0">
+
+<div class="time">
+<span id="current">0:00</span>
+<span id="duration">0:00</span>
+</div>
+
+<div class="controls">
+
+<button onclick="prevSong()">⏮</button>
+
+<button id="playBtn"
+onclick="playPause()">▶</button>
+
+<button onclick="nextSong()">⏭</button>
+
+<button onclick="shuffleSongs()">🔀</button>
+
+</div>
+
+<br>
+
+<label>Volume</label>
+
+<input
+type="range"
+id="volume"
+min="0"
+max="1"
+step="0.1"
+value="1">
+
+</div>
+
+</div>
+
+<script>
+
+    setInterval(()=>{
+
+let shooting=document.createElement("div");
+
+shooting.classList.add("shooting-star");
+
+shooting.style.top=Math.random()*30+"%";
+
+shooting.style.left=Math.random()*30+"%";
+
+document.getElementById("stars")
+.appendChild(shooting);
+
+setTimeout(()=>{
+
+shooting.remove();
+
+},5000);
+
+},3000);
+
+    /* Create 150 Twinkling Stars */
+
+for(let i=0;i<150;i++){
+
+let star=document.createElement("div");
+
+star.classList.add("star");
+
+star.style.left=Math.random()*100+"%";
+
+star.style.top=Math.random()*100+"%";
+
+star.style.animationDelay=
+Math.random()*3+"s";
+
+star.style.animationDuration=
+(2+Math.random()*4)+"s";
+
+document.getElementById("stars")
+.appendChild(star);
+
+}
+
+const playlist=[
+
+{
+title:"SoundHelix 1",
+artist:"Demo Artist",
+image:"https://picsum.photos/301",
+src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+},
+
+{
+title:"SoundHelix 2",
+artist:"Demo Artist",
+image:"https://picsum.photos/302",
+src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+},
+
+{
+title:"SoundHelix 3",
+artist:"Demo Artist",
+image:"https://picsum.photos/303",
+src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"
+},
+
+
+];
+
+let currentIndex=0;
+
+const audio=document.getElementById("audio");
+const title=document.getElementById("songTitle");
+const artist=document.getElementById("artist");
+const album=document.getElementById("album");
+const playBtn=document.getElementById("playBtn");
+const seek=document.getElementById("seek");
+const volume=document.getElementById("volume");
+
+function loadSong(index){
+
+audio.src=playlist[index].src;
+title.innerHTML=playlist[index].title;
+artist.innerHTML=playlist[index].artist;
+album.src=playlist[index].image;
+
+}
+
+function playPause(){
+
+if(audio.paused){
+audio.play();
+playBtn.innerHTML="⏸";
+}else{
+audio.pause();
+playBtn.innerHTML="▶";
+}
+
+}
+
+function nextSong(){
+
+currentIndex++;
+
+if(currentIndex>=playlist.length)
+currentIndex=0;
+
+loadSong(currentIndex);
+audio.play();
+playBtn.innerHTML="⏸";
+
+}
+
+function prevSong(){
+
+currentIndex--;
+
+if(currentIndex<0)
+currentIndex=playlist.length-1;
+
+loadSong(currentIndex);
+audio.play();
+playBtn.innerHTML="⏸";
+
+}
+
+function shuffleSongs(){
+
+playlist.sort(()=>Math.random()-0.5);
+
+loadSong(0);
+
+}
+
+audio.addEventListener("ended",nextSong);
+
+volume.addEventListener("input",()=>{
+
+audio.volume=volume.value;
+
+});
+
+audio.addEventListener("timeupdate",()=>{
+
+seek.value=
+(audio.currentTime/audio.duration)*100||0;
+
+document.getElementById("current")
+.innerHTML=format(audio.currentTime);
+
+document.getElementById("duration")
+.innerHTML=format(audio.duration);
+
+});
+
+seek.addEventListener("input",()=>{
+
+audio.currentTime=
+(seek.value/100)*audio.duration;
+
+});
+
+function format(sec){
+
+let m=Math.floor(sec/60)||0;
+let s=Math.floor(sec%60)||0;
+
+if(s<10) s="0"+s;
+
+return m+":"+s;
+
+}
+
+function displaySongs(){
+
+let html="";
+
+playlist.forEach((song,index)=>{
+
+html+=`
+<div class="song-item"
+onclick="playSong(${index})">
+🎵 ${song.title}
+</div>
+`;
+
+});
+
+document.getElementById("playlist")
+.innerHTML=html;
+
+}
+
+function playSong(index){
+
+currentIndex=index;
+
+loadSong(index);
+
+audio.play();
+
+playBtn.innerHTML="⏸";
+
+}
+
+displaySongs();
+loadSong(0);
+
+</script>
+
+</body>
+</html>
